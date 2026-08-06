@@ -109,26 +109,57 @@ This separation makes engine behavior testable without rendering React component
 
 ```text
 .
-├── .github/
-│   └── workflows/
+.
+├── .github
+│   └── workflows
 │       └── ci.yml
-├── src/
-│   ├── app/
-│   │   ├── game/
+├── public
+├── src
+│   ├── app
+│   │   ├── game
 │   │   │   └── page.tsx
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx
-│   └── features/
-│       └── game/
-│           ├── components/
+│   ├── assets
+│   │   ├── 1.jpg
+│   │   ├── 2.jpg
+│   │   ├── 3.jpg
+│   │   ├── 4.jpg
+│   │   ├── MahjongCrystalRipple.webp
+│   │   └── MahjongLooseTiles.webp
+│   └── features
+│       └── game
+│           ├── components
+│           │   ├── game-board.tsx
+│           │   ├── game-decorations.tsx
+│           │   ├── game-over-panel.tsx
 │           │   ├── game-stats.tsx
 │           │   ├── hand-display.tsx
 │           │   ├── history-panel.tsx
+│           │   ├── mahjong-face.tsx
+│           │   ├── pile-display.tsx
+│           │   ├── prediction-controls.tsx
+│           │   ├── round-result-banner.tsx
 │           │   └── tile-card.tsx
-│           ├── config/
+│           ├── config
 │           │   └── game-rules.ts
-│           ├── engine/
+│           ├── engine
+│           │   ├── txt
+│           │   │   ├── File-linking.txt
+│           │   │   ├── add-hand-to-discard-pile.txt
+│           │   │   ├── adjust-honor-values.txt
+│           │   │   ├── create-deck.txt
+│           │   │   ├── draw-hand.txt
+│           │   │   ├── find-game-over-reasons.txt
+│           │   │   ├── game-state.txt
+│           │   │   ├── game-store.txt
+│           │   │   ├── play-round.txt
+│           │   │   ├── replenish-draw-pile.txt
+│           │   │   ├── resolve-prediction.txt
+│           │   │   ├── resolve-round.txt
+│           │   │   ├── shuffle-tiles.txt
+│           │   │   └── start-new-game.txt
 │           │   ├── add-hand-to-discard-pile.ts
 │           │   ├── adjust-honor-values.ts
 │           │   ├── calculate-hand-value.test.ts
@@ -143,26 +174,28 @@ This separation makes engine behavior testable without rendering React component
 │           │   ├── resolve-round.ts
 │           │   ├── shuffle-tiles.test.ts
 │           │   └── shuffle-tiles.ts
-│           ├── hooks/
+│           ├── hooks
 │           │   └── use-game-hydration.ts
-│           ├── leaderboard/
+│           ├── leaderboard
 │           │   └── rank-leaderboard.ts
-│           ├── state/
+│           ├── state
 │           │   ├── game-state.ts
 │           │   ├── play-round.ts
 │           │   └── start-new-game.ts
-│           ├── store/
+│           ├── store
 │           │   └── game-store.ts
-│           └── types/
+│           └── types
 │               └── game.ts
 ├── .gitignore
+├── README.md
 ├── eslint.config.mjs
+├── next-env.d.ts
 ├── next.config.ts
 ├── package-lock.json
 ├── package.json
 ├── postcss.config.mjs
-├── README.md
-└── tsconfig.json
+├── tsconfig.json
+└── tsconfig.tsbuildinfo
 ```
 
 

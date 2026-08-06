@@ -1,67 +1,153 @@
-// history-panel.tsx
-// يعرض قائمة الجولات السابقة بشكل مختصر (عمود جانبي أصغر)، الأحدث فوق.
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 
 import type { RoundHistoryEntry } from "../state/game-state";
+import { TileCard } from "./tile-card";
 
 interface HistoryPanelProps {
   readonly history: readonly RoundHistoryEntry[];
 }
 
-const OUTCOME_STYLE: Record<string, string> = {
-  win: "text-[color:var(--color-win)]",
-  loss: "text-[color:var(--color-loss)]",
-  push: "text-[color:var(--color-muted)]",
-};
-
 export function HistoryPanel({ history }: HistoryPanelProps) {
-  const reversedHistory = [...history].reverse();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [selectedRoundNumber, setSelectedRoundNumber] = useState<number | null>(
+    null,
+  );
+  const visibleHistory = history.slice(-8);
+  const latestEntry = history[history.length - 1] ?? null;
+  const selectedEntry =
+    history.find((entry) => entry.roundNumber === selectedRoundNumber) ??
+    latestEntry ??
+    null;
+
+  const scrollToLatest = () => {
+    const scrollContainer = scrollContainerRef.current;
+
+    if (!scrollContainer) {
+      return;
+    }
+
+    scrollContainer.scrollTo({
+      left: scrollContainer.scrollWidth,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    const animationFrame = window.requestAnimationFrame(() => {
+      setSelectedRoundNumber(null);
+
+      const scrollContainer = scrollContainerRef.current;
+
+      if (scrollContainer) {
+        scrollContainer.scrollTo({
+          left: scrollContainer.scrollWidth,
+          behavior: "smooth",
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [history.length]);
 
   return (
-    <section>
-      <h2 className="text-lg font-semibold text-[color:var(--color-accent-strong)]">
-        History
-      </h2>
+    <section className="history-panel" aria-labelledby="history-title">
+      <div className="history-heading-row">
+        <div>
+          <p className="game-section-kicker">Previous hands</p>
+          <h2 id="history-title">Game History</h2>
+        </div>
 
-      {reversedHistory.length === 0 ? (
-        <p className="mt-4 text-sm italic text-[color:var(--color-muted)]">
-          No rounds played yet.
-        </p>
+        {selectedRoundNumber !== null &&
+          selectedRoundNumber !== latestEntry?.roundNumber && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRoundNumber(null);
+              scrollToLatest();
+            }}
+            className="history-latest-button"
+          >
+            Latest
+          </button>
+          )}
+      </div>
+
+      {visibleHistory.length === 0 ? (
+        <div className="history-empty-state">
+          <div aria-hidden="true">
+            {Array.from({ length: 4 }, (_, index) => (
+              <span key={index}>◇</span>
+            ))}
+          </div>
+          <p>Your played hands will appear here.</p>
+        </div>
       ) : (
-        <ul className="mt-4 flex max-h-[28rem] flex-col gap-2 overflow-y-auto pr-1">
-          {reversedHistory.map((entry) => {
-            const { prediction, revealedHandValue, settledHandValue } =
-              entry.resolution;
+        <>
+          <div
+            ref={scrollContainerRef}
+            className="history-scroll"
+            tabIndex={0}
+            aria-label="Played rounds"
+          >
+            {visibleHistory.map((entry) => {
+              const isSelected = entry.roundNumber === selectedEntry?.roundNumber;
+              const isLatest = entry.roundNumber === latestEntry?.roundNumber;
 
-            return (
-              <li
-                key={entry.roundNumber}
-                className="rounded-md border border-[color:var(--color-surface-muted)] bg-[color:var(--color-surface)] px-3 py-2 text-xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[color:var(--color-muted)]">
-                    Round {entry.roundNumber}
+              return (
+                <button
+                  type="button"
+                  key={entry.roundNumber}
+                  onClick={() => setSelectedRoundNumber(entry.roundNumber)}
+                  className={`history-hand ${isSelected ? "history-hand--selected" : ""} ${isLatest ? "history-hand--latest" : ""}`}
+                  aria-pressed={isSelected}
+                  aria-label={`View round ${entry.roundNumber}`}
+                >
+                  <span className="history-round-number">Round {entry.roundNumber}</span>
+                  <span className="history-tile-row" aria-hidden="true">
+                    {entry.resolution.settledHand.map((tile, index) => (
+                      <TileCard
+                        key={tile.id}
+                        tile={tile}
+                        index={index}
+                        variant="compact"
+                      />
+                    ))}
                   </span>
-
                   <span
-                    className={`font-semibold uppercase ${
-                      OUTCOME_STYLE[prediction.outcome] ?? ""
-                    }`}
+                    className={`history-outcome history-outcome--${entry.resolution.prediction.outcome}`}
                   >
-                    {prediction.outcome}
+                    {entry.resolution.prediction.outcome}
                   </span>
-                </div>
+                </button>
+              );
+            })}
+          </div>
 
-                <p className="mt-1 text-[color:var(--color-muted)]">
-                  Predicted{" "}
-                  <strong className="text-[color:var(--color-foreground)]">
-                    {prediction.direction}
-                  </strong>{" "}
-                  · Revealed {revealedHandValue} → Settled {settledHandValue}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+          <div className="history-timeline" aria-hidden="true">
+            <span />
+            {visibleHistory.map((entry) => (
+              <i
+                key={entry.roundNumber}
+                className={
+                  entry.roundNumber === selectedEntry?.roundNumber
+                    ? "history-timeline-marker--active"
+                    : ""
+                }
+              />
+            ))}
+          </div>
+
+          {selectedEntry && (
+            <p className="history-detail" aria-live="polite">
+              Round {selectedEntry.roundNumber} · Predicted{" "}
+              <strong>{selectedEntry.resolution.prediction.direction}</strong> ·{" "}
+              Revealed {selectedEntry.resolution.revealedHandValue} · Settled{" "}
+              {selectedEntry.resolution.settledHandValue}
+            </p>
+          )}
+        </>
       )}
     </section>
   );
