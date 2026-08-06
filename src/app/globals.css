@@ -164,7 +164,7 @@ a:focus-visible {
 .mahjong-scene {
   position: relative;
   width: min(1180px, calc(100% - 40px));
-  min-height: 100svh;
+  min-height: auto;
   margin-inline: auto;
   padding: clamp(70px, 8vw, 108px) 0 clamp(120px, 14vw, 180px);
 }
@@ -706,7 +706,7 @@ a:focus-visible {
 }
 
 .mahjong-tile--discard {
-  width: clamp(48px, 5vw, 62px);
+  width: clamp(70px, 5vw, 62px);
   border-radius: 10px;
   box-shadow:
     0 5px 0 var(--game-tile-edge),
@@ -916,48 +916,15 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.mahjong-draw-stack {
-  position: relative;
-  width: 98px;
-  height: 110px;
-  transform: perspective(420px) rotateX(49deg) rotateZ(-1deg);
-  transform-style: preserve-3d;
+
+.mahjong-draw-pile-image {
+  width: 96px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 10px rgb(45 65 42 / 22%));
+  user-select: none;
 }
 
-.mahjong-draw-stack > span:not(.mahjong-draw-stack-top) {
-  position: absolute;
-  right: 2px;
-  bottom: calc(var(--stack-index) * 11px);
-  left: 2px;
-  height: 36px;
-  border: 1px solid #bdac77;
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 18%), transparent 19%),
-    linear-gradient(180deg, #4f9166 0 62%, #286247 63% 100%);
-  box-shadow:
-    inset 0 3px 0 #e7e0c7,
-    0 2px 2px rgb(31 69 45 / 20%);
-}
-
-.mahjong-draw-stack-top {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  z-index: 2;
-  height: 72px;
-  place-items: center;
-  border: 1px solid #bda867;
-  border-radius: 10px;
-  background:
-    radial-gradient(circle at 25% 18%, white, transparent 28%),
-    linear-gradient(145deg, #fffdf4, #e7dcc0);
-  box-shadow:
-    0 6px 0 #d7c998,
-    0 10px 0 #a8873e,
-    0 17px 19px rgb(56 64 42 / 27%);
-  transform: translateY(-5px);
-}
 
 .mahjong-flower-mark {
   display: grid;
@@ -1281,90 +1248,67 @@ a:focus-visible {
 
 .prediction-button-grid {
   display: grid;
+  width: min(100%, 900px);
   grid-template-columns: 1fr 18px 1fr;
-  gap: 13px;
   align-items: center;
+  gap: 13px;
+  margin-inline: auto;
 }
 
 .prediction-button {
   position: relative;
+  isolation: isolate;
   display: flex;
-  min-height: 58px;
+  width: 100%;
+  height: 140px;
+  min-height: 140px;
   align-items: center;
   justify-content: center;
   gap: 11px;
-  overflow: hidden;
-  border: 1px solid var(--game-gold-light);
-  border-radius: 15px;
-  padding: 13px 24px;
+  overflow: visible;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 38px;
   color: #fffdf1;
-  box-shadow:
-    0 5px 0 var(--game-gold-dark),
-    0 12px 20px rgb(85 64 28 / 22%),
-    inset 0 1px 0 rgb(255 255 255 / 34%),
-    inset 0 0 0 3px rgb(255 255 255 / 8%);
+  background: transparent;
+  cursor: pointer;
+  box-shadow: none;
   font-size: 1.08rem;
-  font-weight: 650;
-  text-shadow: 0 1px 1px rgb(0 0 0 / 28%);
-  transition: 180ms ease;
+  font-weight: 700;
+}
+.prediction-button-art {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 8px 7px rgb(67 51 21 / 25%));
 }
 
-.prediction-button::before,
-.prediction-button::after {
-  position: absolute;
-  content: "";
+.prediction-button-label,
+.prediction-arrow {
+  position: relative;
+  z-index: 2;
   pointer-events: none;
 }
 
-.prediction-button::before {
-  inset: 3px;
-  border: 1px solid rgb(255 226 139 / 34%);
-  border-radius: 11px;
-}
-
-.prediction-button::after {
-  top: -40%;
-  left: -15%;
-  width: 55%;
-  height: 180%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 20%), transparent);
-  transform: rotate(18deg);
-  transition: transform 320ms ease;
-}
-
-.prediction-button-higher {
-  background: linear-gradient(180deg, #40845d 0%, #1d6843 52%, #145236 100%);
-}
-
-.prediction-button-lower {
-  background: linear-gradient(180deg, #c25747 0%, #a83c31 52%, #81271f 100%);
-}
-
 .prediction-button:hover:not(:disabled) {
-  filter: saturate(1.07) brightness(1.04);
-  box-shadow:
-    0 7px 0 var(--game-gold-dark),
-    0 16px 24px rgb(85 64 28 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 42%),
-    inset 0 0 0 3px rgb(255 255 255 / 9%);
+  filter: brightness(1.09) saturate(1.06);
   transform: translateY(-2px);
 }
 
-.prediction-button:hover:not(:disabled)::after {
-  transform: translateX(190%) rotate(18deg);
-}
-
 .prediction-button:active:not(:disabled) {
-  box-shadow:
-    0 2px 0 var(--game-gold-dark),
-    0 7px 12px rgb(85 64 28 / 18%),
-    inset 0 1px 0 rgb(255 255 255 / 28%);
-  transform: translateY(3px);
+  filter: brightness(0.96);
+  transform: translateY(2px) scale(0.995);
 }
 
 .prediction-button:disabled {
   cursor: not-allowed;
-  filter: grayscale(0.35);
+  filter: grayscale(0.45);
   opacity: 0.5;
 }
 
@@ -1553,7 +1497,7 @@ a:focus-visible {
 .game-decorations {
   position: absolute;
   right: -34px;
-  bottom: 0;
+  bottom: 90px;
   left: -34px;
   z-index: 4;
   height: 185px;
@@ -1569,44 +1513,17 @@ a:focus-visible {
   filter: drop-shadow(0 14px 11px rgb(60 58 39 / 25%));
   user-select: none;
 }
-
-.game-decorative-stack {
+.game-center-stack-image {
   position: absolute;
-  bottom: 19px;
+  bottom: 20px;
   left: 50%;
   width: 170px;
-  height: 72px;
-  filter: drop-shadow(0 13px 13px rgb(52 66 48 / 20%));
-  transform: translateX(-50%) perspective(380px) rotateX(57deg);
-  transform-style: preserve-3d;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 13px 12px rgb(52 66 48 / 22%));
+  user-select: none;
 }
 
-.game-decorative-stack > span {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 28px;
-  border: 1px solid #a59258;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #3d7b52 0 68%, #1f573a 69%);
-  box-shadow: inset 0 3px 0 #e4ddc3;
-}
-
-.game-decorative-stack > span:nth-child(2) {
-  bottom: 12px;
-}
-
-.game-decorative-stack > .game-decorative-stack-top {
-  bottom: 27px;
-  height: 40px;
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 17%), transparent 32%),
-    linear-gradient(145deg, #75a77f, #31704c);
-  box-shadow:
-    0 5px 0 #e4ddc3,
-    0 8px 0 #9e8a52;
-}
 
 .game-crystals {
   position: absolute;
@@ -1616,6 +1533,113 @@ a:focus-visible {
   height: auto;
   filter: drop-shadow(0 13px 10px rgb(40 70 47 / 22%));
   user-select: none;
+}
+
+/* Compact desktop layout for common 13-14 inch laptop viewports. */
+@media (min-width: 1001px) and (max-width: 1600px),
+  (min-width: 1001px) and (max-height: 850px) {
+  .mahjong-scene {
+    width: min(1040px, calc(100% - 32px));
+    padding-top: 68px;
+    padding-bottom: 135px;
+  }
+
+  .mahjong-board-inner {
+    padding: 58px 42px 40px;
+  }
+
+  .game-top-grid {
+    grid-template-columns: minmax(330px, 1.08fr) minmax(320px, 0.92fr);
+    gap: 34px;
+    padding-bottom: 22px;
+  }
+
+  .current-hand-grid {
+    grid-template-columns: repeat(4, minmax(54px, 76px));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .game-stats {
+    min-height: 88px;
+  }
+
+  .game-stat-item {
+    padding-inline: 10px;
+  }
+
+  .game-stat-item strong {
+    margin-top: 6px;
+    font-size: 1.95rem;
+  }
+
+  .game-middle-grid {
+    grid-template-columns: minmax(275px, 0.82fr) minmax(370px, 1.18fr);
+  }
+
+  .pile-panel,
+  .history-panel {
+    min-height: 168px;
+  }
+
+  .pile-panel {
+    padding: 18px 16px 16px;
+  }
+
+  .pile-panel-content {
+    min-height: 108px;
+    padding-top: 10px;
+  }
+
+  .mahjong-draw-pile-image {
+    width: 82px;
+  }
+
+  .history-panel {
+    padding: 18px 20px 15px;
+  }
+
+  .history-scroll {
+    margin-top: 10px;
+  }
+
+  .round-result-banner {
+    margin-top: 15px;
+  }
+
+  .prediction-controls {
+    margin-top: 16px;
+  }
+
+  .prediction-question {
+    margin-bottom: 10px;
+  }
+
+  .prediction-button-grid {
+    width: min(100%, 760px);
+  }
+
+  .prediction-button {
+    height: 105px;
+    min-height: 105px;
+  }
+
+  .game-decorations {
+    bottom: 64px;
+    height: 160px;
+  }
+
+  .game-loose-tiles {
+    width: 170px;
+  }
+
+  .game-center-stack-image {
+    width: 150px;
+  }
+
+  .game-crystals {
+    width: 215px;
+  }
 }
 
 @media (max-width: 1000px) {
@@ -1742,11 +1766,11 @@ a:focus-visible {
     gap: 8px;
   }
 
-  .prediction-button {
-    min-height: 54px;
-    padding-inline: 14px;
-  }
-
+.prediction-button {
+  height: 100px;
+  min-height: 100px;
+  padding-inline: 14px;
+}
   .game-decorations {
     display: none;
   }
@@ -1935,4 +1959,18 @@ a:focus-visible {
 .history-panel .mahjong-tile--compact::after {
   height: 20%;
   opacity: 0.42;
+}
+.mahjong-tile--discard .mahjong-bamboo-grid {
+  max-height: 100%;
+  gap: 2px;
+}
+
+.mahjong-tile--discard .mahjong-bamboo-stick {
+  width: 4px;
+  height: 12px;
+  gap: 1px;
+}
+
+.mahjong-tile--discard .mahjong-bamboo-stick::after {
+  height: 1px;
 }

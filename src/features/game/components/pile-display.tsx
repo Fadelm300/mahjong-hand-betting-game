@@ -19,7 +19,7 @@ function DrawPileStack() {
       height={115}
       loading="eager"
       unoptimized
-      
+      style={{ height: "auto" }}
       className="mahjong-draw-pile-image"
       draggable={false}
     />
